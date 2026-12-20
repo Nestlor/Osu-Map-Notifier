@@ -137,7 +137,7 @@ def build_embed_for_all_mods(data: dict, result: dict, mode: str) -> list[discor
 
     stars = data.get("difficulty_rating") or 0
 
-    mods_data = result.get("mods", {})
+    mods_data = result.get("mods")
 
     sorted_mods = sorted(
         mods_data.items(),
