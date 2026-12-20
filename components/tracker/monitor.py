@@ -65,6 +65,8 @@ class BeatmapMonitor:
                 if not data:
                     continue
 
+                failed = False
+
                 for settings in guild_settings.copy():
                     try:
                         enabled_modes = await self.repository.get_enabled_modes(
@@ -78,16 +80,16 @@ class BeatmapMonitor:
                             "mania": 3,
                         }
 
-                        selected_mods = [mode_ids[mode] for mode in enabled_modes if mode in mode_ids]
-
-                        beatmaps = filter_beatmaps_by_mode(
-                            data.get("beatmapset", []),
-                            mode=None,
-                        )
+                        selected_modes = [
+                            mode_ids[mode]
+                            for mode in enabled_modes
+                            if mode in mode_ids
+                        ]
 
                         beatmaps = [
-                            beatmap for beatmap in beatmaps
-                            if beatmap.get("mode_int") in selected_mods
+                            beatmap
+                            for beatmap in data.get("beatmaps", [])
+                            if beatmap.get("mode_int") in selected_modes
                         ]
 
                         if not beatmaps:
@@ -96,22 +98,33 @@ class BeatmapMonitor:
                         guild_data = data.copy()
                         guild_data["beatmaps"] = beatmaps
 
-                        embed = build_beatmapset_embed(data)
+                        embed = build_beatmapset_embed(guild_data)
 
-                        success = await self._send(settings.channel_id, "New map detected", embed)
+                        success = await self._send(
+                            settings.channel_id,
+                            "New map detected",
+                            embed
+                        )
 
                         if not success:
-                            guild_settings.remove(settings)
+                            failed = True
 
                     except discord.HTTPException:
-                        logger.exception("Ошибка отправки сета %s в канал %s", beatmapset.id, settings.channel_id)
+                        failed = True
+                        logger.exception(
+                            "Ошибка отправки сета %s в канал %s",
+                            beatmapset.id,
+                            settings.channel_id
+                        )
 
-
-                await self.repository.mark_sent(beatmapset.id)
-                
+                if not failed:
+                    await self.repository.mark_sent(beatmapset.id)
 
             except Exception:
-                logger.exception("Не удалось отправить сет %s", beatmapset.id)
+                logger.exception(
+                    "Не удалось отправить сет %s",
+                    beatmapset.id
+                )
 
 
     async def run(self) -> None:
