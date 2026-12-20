@@ -1,6 +1,5 @@
 import discord 
 
-from components.osu.utils import get_main_mode
 
 EMBED_COLOR = discord.Color.from_rgb(255, 102, 171)
 MAX_DIFFICULTIES = 5
@@ -8,7 +7,23 @@ MAX_DIFFICULTIES = 5
 
 def build_beatmapset_embed(data: dict) -> discord.Embed:
     beatmapset_id = data["id"]
-    mode_name = get_main_mode(data)
+
+
+    mode_names = {
+    "osu": "osu!standard",
+    "taiko": "osu!taiko",
+    "fruits": "osu!catch",
+    "mania": "osu!mania",
+    }
+
+    beatmaps = data.get("beatmaps", [])
+
+    modes = list(dict.fromkeys(
+        mode_names.get(beatmap.get("mode"))
+        for beatmap in beatmaps
+    ))
+
+    mode_name = ", ".join(modes)
 
     embed = discord.Embed(
         description=(
