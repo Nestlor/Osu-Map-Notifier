@@ -1,6 +1,14 @@
+import logging
+
 import discord
 from discord.ext import commands
-import logging
+
+from .embeds import EMBED_COLOR
+
+async def send_error(ctx: commands.Context, text: str) -> None:
+    embed = discord.Embed(title="Command error", description=text, color=EMBED_COLOR)
+    embed.set_author(name=str(ctx.author), icon_url=ctx.author.display_avatar.url)
+    await ctx.reply(embed=embed, mention_author=False, delete_after=10)
 
 
 def create_bot() -> commands.Bot:
@@ -13,56 +21,32 @@ def create_bot() -> commands.Bot:
     )
 
     @bot.event
-    async def on_command_error(
-        ctx: commands.Context,
-        error: commands.CommandError,
-    ):
+    async def on_command_error(ctx: commands.Context, error: commands.CommandError,):
+        if isinstance(error, commands.CommandNotFound):
+            return
+
         if isinstance(error, commands.CommandOnCooldown):
-            embed = discord.Embed(
-                title="Command Error",
-                description=(
-                    f"{ctx.author.mention}, попробуй ещё раз "
-                    f"через **{error.retry_after:.1f} сек.**"
-                ),
-                color=discord.Colour.from_rgb(255, 102, 171),
-            )
-
-            embed.set_author(name=str(ctx.author), icon_url=ctx.author.display_avatar.url,)
-
-            await ctx.reply(embed=embed, mention_author=False, delete_after=10)
+            await send_error(ctx,
+                             f"{ctx.author.mention}, попробуй еще раз"
+                             f"через **{error.retry_after:.1f} сек.**")
 
         elif isinstance(error, commands.MissingPermissions):
-            embed = discord.Embed(
-                title="Command Error",
-                description=(
-                    f"{ctx.author.mention}, у тебя недостаточно "
-                    "прав для этой команды."
-                ),
-                color=discord.Colour.from_rgb(255, 102, 171),
+            await send_error(
+                ctx, f"{ctx.author.mention}, у тебя недостаточно прав для этой команды"
             )
-
-            embed.set_author(name=str(ctx.author), icon_url=ctx.author.display_avatar.url)
-            await ctx.reply(embed=embed, mention_author=False, delete_after=10)
 
         elif isinstance(error, commands.NoPrivateMessage):
-            embed = discord.Embed(
-                title="Command Error",
-                description="Эту команду можно использовать только на сервере.",
-                color=discord.Colour.from_rgb(255, 102, 171),
+            await send_error(ctx, "Эту команду можно использовать только на сервере")
+
+        elif isinstance(error, commands.UserInputError):
+            await send_error(
+                ctx,
+                f"Неверные аргументы. Пример: '{ctx.command} {ctx.command.signature}' "
             )
-
-            embed.set_author(name=str(ctx.author), icon_url=ctx.author.display_avatar.url,)
-            await ctx.reply(embed=embed, mention_author=False, delete_after=10)
-
-        elif isinstance(error, commands.CommandNotFound):
-            return
 
         else:
             logging.error(
-                "Ошибка команды %s: %r",
-                ctx.command,
-                error,
-                exc_info=(type(error), error, error.__traceback__),
+                "Ошибка команды %s: %r", ctx.command, error, exc_info=error
             )
 
     return bot

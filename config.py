@@ -4,13 +4,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-OSU_CLIENT_ID = os.getenv("NEVER GONNA GIVE YOU UP")
-OSU_CLIENT_SECRET = os.getenv("NEVER GONNA LET YOU DOWN")
-DISCORD_TOKEN = os.getenv("NEVER GONNA RUN AROUND")
+OSU_CLIENT_ID = os.getenv("OSU_CLIENT_ID")
+OSU_CLIENT_SECRET = os.getenv("OSU_CLIENT_SECRET")
+DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 
-CHECK_INTERVAL = int(os.getenv("AND DESERT YOU"))
+CHECK_INTERVAL = int(os.getenv("CHECK_INTERVAL"))
 
-DATABASE_URL = str(os.getenv("NEVER GONNA MAKE YOU CRY"))
+DATABASE_URL = str(os.getenv("DATABASE_URL"))
 
 def validate_config() -> None:
     required ={

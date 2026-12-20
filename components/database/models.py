@@ -27,3 +27,7 @@ class GuildSettings(Base):
 
     guild_id = Column(BigInteger, primary_key=True)
     channel_id = Column(BigInteger, nullable=True)
+
+    enabled_modes = Column(String(100), default='["osu", "taiko", "fruits", "mania"]', nullable=False)
+
+    

@@ -26,11 +26,11 @@ class OsuAuth:
                 "scope": "public"
             },
         )
+        response.raise_for_status()
         data = response.json()
 
         self._token = data["access_token"]
-        self._expires_at = (
-            time.monotonic() + data["expires_in"] - 60
-        )
+        self._expires_at = time.monotonic() + data["expires_in"] - 60
+    
 
         return self._token
