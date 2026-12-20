@@ -21,6 +21,20 @@ def create_bot() -> commands.Bot:
     )
 
     @bot.event
+    async def on_ready():
+        logging.info("Серверов: %s", len(bot.guilds))
+        for guild in bot.guilds:
+            logging.info("  %s (%s), участников: %s", guild.name, guild.id, guild.member_count)
+
+    @bot.event
+    async def on_guild_join(guild):
+        logging.info("Бот добавлен на сервер %s (%s)", guild.name, guild.id)
+
+    @bot.event
+    async def on_guild_remove(guild):
+        logging.info("Бот удалён с сервера %s (%s)", guild.name, guild.id)
+
+    @bot.event
     async def on_command_error(ctx: commands.Context, error: commands.CommandError,):
         if isinstance(error, commands.CommandNotFound):
             return
